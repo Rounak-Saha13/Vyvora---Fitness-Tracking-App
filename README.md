@@ -147,7 +147,6 @@ PORT=8080
 * Authentication
 * Dashboard
 * Workout Tracker
-* Nutrition Tracker
 * Progress Analytics
 * Fitness Tutorials
 * About Page
