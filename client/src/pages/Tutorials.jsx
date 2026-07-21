@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import styled from "styled-components";
 import { CircularProgress } from "@mui/material";
 import {
@@ -73,7 +73,7 @@ const Tutorials = () => {
   const token = localStorage.getItem("vyvora-app-token");
 
   // ================= FETCH =================
-  const fetchTutorials = async () => {
+  const fetchTutorials = useCallback(async () => {
     setLoading(true);
 
     try {
@@ -81,21 +81,20 @@ const Tutorials = () => {
       setTutorials(res?.data?.tutorials || []);
     } catch (err) {
       console.log(err);
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
-  };
+  }, [token]);
 
   useEffect(() => {
     fetchTutorials();
-  }, []);
+  }, [fetchTutorials]);
 
   // ================= ADD =================
   const handleAddTutorial = async (tutorial) => {
     try {
       const res = await addTutorial(token, tutorial);
 
-      // If backend returns created tutorial
       if (res?.data?.tutorial) {
         setTutorials((prev) => [...prev, res.data.tutorial]);
       } else {
@@ -144,8 +143,8 @@ const Tutorials = () => {
         <Header>Workout Tutorials</Header>
 
         <Description>
-          Browse, create, update and manage workout tutorials for
-          your fitness journey.
+          Browse, create, update and manage workout tutorials for your
+          fitness journey.
         </Description>
 
         {loading ? (
@@ -155,10 +154,8 @@ const Tutorials = () => {
         ) : (
           <>
             <CardWrapper>
-              {/* Add Tutorial Card */}
               <AddTutorial onAdd={handleAddTutorial} />
 
-              {/* Tutorial Cards */}
               {tutorials.map((tutorial) => (
                 <TutorialCard
                   key={tutorial._id}
