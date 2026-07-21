@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: "https://vyvora-fitness-tracking-app.onrender.com/",
+  baseURL: "https://vyvora-fitness-tracking-app.onrender.com/api/",
 });
 
 export const UserSignUp = async (data) => API.post("/user/signup", data);
