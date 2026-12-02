@@ -1,4 +1,8 @@
-import { FitnessCenterRounded, TimelapseRounded } from "@mui/icons-material";
+import {
+  FitnessCenterRounded,
+  LocalFireDepartmentRounded,
+  TimelapseRounded,
+} from "@mui/icons-material";
 import React from "react";
 import styled from "styled-components";
 
@@ -40,6 +44,7 @@ const Sets = styled.div`
 `;
 const Flex = styled.div`
   display: flex;
+  flex-wrap: wrap;
   gap: 16px;
 `;
 const Details = styled.div`
@@ -51,22 +56,30 @@ const Details = styled.div`
   gap: 6px;
 `;
 
-const WorkoutCard = ({ workout }) => {
+const WorkoutCard = ({ workout, totals }) => {
+  const isRepeated = totals?.sessions > 1;
+
   return (
     <Card>
       <Category>#{workout?.category}</Category>
       <Name>{workout?.workoutName}</Name>
       <Sets>
-        Count: {workout?.sets} sets X {workout?.reps} reps
+        {isRepeated
+          ? `Logged ${totals.sessions} times · ${totals.sets} total sets · ${totals.reps} total reps`
+          : `Count: ${workout?.sets} sets X ${workout?.reps} reps`}
       </Sets>
       <Flex>
         <Details>
           <FitnessCenterRounded sx={{ fontSize: "20px" }} />
-          {workout?.weight} kg
+          {isRepeated ? `Max ${totals.maxWeight} kg` : `${workout?.weight} kg`}
         </Details>
         <Details>
           <TimelapseRounded sx={{ fontSize: "20px" }} />
-          {workout?.duration} min
+          {totals?.duration ?? workout?.duration} min
+        </Details>
+        <Details>
+          <LocalFireDepartmentRounded sx={{ fontSize: "20px" }} />
+          {totals?.calories ?? workout?.caloriesBurned} kcal
         </Details>
       </Flex>
     </Card>

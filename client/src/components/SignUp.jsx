@@ -3,8 +3,6 @@ import styled from "styled-components";
 import TextInput from "./TextInput";
 import Button from "./Button";
 import { UserSignUp } from "../api";
-import { useDispatch } from "react-redux";
-import { loginSuccess } from "../redux/reducers/userSlice";
 
 const Container = styled.div`
   width: 100%;
@@ -24,38 +22,39 @@ const Span = styled.div`
   color: ${({ theme }) => theme.text_secondary + 90};
 `;
 
-const SignUp = () => {
-  const dispatch = useDispatch();
+const SignUp = ({ onNotify, onSignUpSuccess }) => {
   const [loading, setLoading] = useState(false);
-  const [buttonDisabled, setButtonDisabled] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
   const validateInputs = () => {
     if (!name || !email || !password) {
-      alert("Please fill in all fields");
+      onNotify("Please fill in all fields.", "error");
       return false;
     }
     return true;
   };
 
   const handelSignUp = async () => {
+    if (!validateInputs()) return;
+
     setLoading(true);
-    setButtonDisabled(true);
-    if (validateInputs()) {
-      await UserSignUp({ name, email, password })
-        .then((res) => {
-          dispatch(loginSuccess(res.data));
-          alert("Account Created Success");
-          setLoading(false);
-          setButtonDisabled(false);
-        })
-        .catch((err) => {
-          alert(err.response.data.message);
-          setLoading(false);
-          setButtonDisabled(false);
-        });
+    try {
+      await UserSignUp({ name, email, password });
+      onNotify("Account created successfully. Please sign in to continue.", "success");
+      onSignUpSuccess();
+    } catch (error) {
+      const status = error.response && error.response.status;
+      const message =
+        status === 409
+          ? "An account with that email already exists. Please sign in."
+          : status >= 500
+            ? "The server or database is unavailable. Please try again later."
+            : error.response?.data?.message || "Sign-up was not successful. Please try again.";
+      onNotify(message, "error");
+    } finally {
+      setLoading(false);
     }
   };
   return (
@@ -94,7 +93,7 @@ const SignUp = () => {
           text="SignUp"
           onClick={handelSignUp}
           isLoading={loading}
-          isDisabled={buttonDisabled}
+          isDisabled={loading}
         />
       </div>
     </Container>

@@ -24,37 +24,41 @@ const Span = styled.div`
   color: ${({ theme }) => theme.text_secondary + 90};
 `;
 
-const SignIn = () => {
+const SignIn = ({ onNotify }) => {
   const dispatch = useDispatch();
   const [loading, setLoading] = useState(false);
-  const [buttonDisabled, setButtonDisabled] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
   const validateInputs = () => {
     if (!email || !password) {
-      alert("Please fill in all fields");
+      onNotify("Please fill in all fields.", "error");
       return false;
     }
     return true;
   };
 
   const handelSignIn = async () => {
+    if (!validateInputs()) return;
+
     setLoading(true);
-    setButtonDisabled(true);
-    if (validateInputs()) {
-      await UserSignIn({ email, password })
-        .then((res) => {
-          dispatch(loginSuccess(res.data));
-          alert("Login Success");
-          setLoading(false);
-          setButtonDisabled(false);
-        })
-        .catch((err) => {
-          alert(err.response.data.message);
-          setLoading(false);
-          setButtonDisabled(false);
-        });
+    try {
+      const res = await UserSignIn({ email, password });
+      onNotify("Signed in successfully.", "success");
+      dispatch(loginSuccess(res.data));
+    } catch (error) {
+      const status = error.response && error.response.status;
+      const message =
+        status === 404
+          ? "No account was found with that email. Please sign up."
+          : status === 403
+            ? "Incorrect password. Please try again."
+            : status >= 500
+              ? "The server or database is unavailable. Please try again later."
+              : error.response?.data?.message || "Sign-in was not successful. Please try again.";
+      onNotify(message, "error");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -88,7 +92,7 @@ const SignIn = () => {
           text="SignIn"
           onClick={handelSignIn}
           isLoading={loading}
-          isDisabled={buttonDisabled}
+          isDisabled={loading}
         />
       </div>
     </Container>

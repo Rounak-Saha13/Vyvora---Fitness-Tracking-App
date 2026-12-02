@@ -62,7 +62,7 @@ const TextButton = styled.span`
   font-weight: 600;
 `;
 
-const Authentication = () => {
+const Authentication = ({ onNotify }) => {
   const [login, setLogin] = useState(false);
   return (
     <Container>
@@ -73,7 +73,7 @@ const Authentication = () => {
       <Right>
         {!login ? (
           <>
-            <SignIn />
+            <SignIn onNotify={onNotify} />
             <Text>
               Don't have an account?{" "}
               <TextButton onClick={() => setLogin(true)}>SignUp</TextButton>
@@ -81,7 +81,10 @@ const Authentication = () => {
           </>
         ) : (
           <>
-            <SignUp />
+            <SignUp
+              onNotify={onNotify}
+              onSignUpSuccess={() => setLogin(false)}
+            />
             <Text>
               Already have an account?{" "}
               <TextButton onClick={() => setLogin(false)}>SignIn</TextButton>

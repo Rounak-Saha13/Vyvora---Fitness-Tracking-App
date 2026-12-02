@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { Alert, Snackbar } from "@mui/material";
 import { ThemeProvider, styled } from "styled-components";
 import { lightTheme } from "./utils/Themes";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
@@ -23,6 +25,9 @@ const Container = styled.div`
 
 function App() {
   const { currentUser } = useSelector((state) => state.user);
+  const [notification, setNotification] = useState(null);
+  const notify = (message, severity) => setNotification({ message, severity });
+
   return (
     <ThemeProvider theme={lightTheme}>
       <BrowserRouter>
@@ -30,7 +35,7 @@ function App() {
           <Container>
             <Navbar currentUser={currentUser} />
             <Routes>
-              <Route path="/" exact element={<Dashboard />} />
+              <Route path="/" exact element={<Dashboard onNotify={notify} />} />
               <Route path="/workouts" exact element={<Workouts />} />
               <Route path="/tutorials" exact element={<Tutorials />} />
               <Route path="/aboutus" exact element={<AboutUs />} />
@@ -38,9 +43,24 @@ function App() {
           </Container>
         ) : (
           <Container>
-            <Authentication />
+            <Authentication onNotify={notify} />
           </Container>
         )}
+        <Snackbar
+          open={Boolean(notification)}
+          autoHideDuration={5000}
+          onClose={() => setNotification(null)}
+          anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+        >
+          <Alert
+            onClose={() => setNotification(null)}
+            severity={notification?.severity || "error"}
+            variant="filled"
+            sx={{ width: "100%" }}
+          >
+            {notification?.message}
+          </Alert>
+        </Snackbar>
       </BrowserRouter>
     </ThemeProvider>
   );

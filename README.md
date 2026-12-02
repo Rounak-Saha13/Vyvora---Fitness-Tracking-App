@@ -122,11 +122,13 @@ npm start
 npm start
 ```
 
-The application will be available at:
+Deployed application:
 
 ```text
-http://localhost:3000
+https://vyvora-fitness-tracking-app.vercel.app/
 ```
+
+When running the frontend locally with `npm start`, it is available at `http://localhost:3000`.
 
 ---
 

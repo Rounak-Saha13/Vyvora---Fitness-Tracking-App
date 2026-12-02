@@ -6,6 +6,7 @@ import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DateCalendar } from "@mui/x-date-pickers";
 import { getWorkouts } from "../api";
 import { CircularProgress } from "@mui/material";
+import { groupWorkouts } from "../utils/groupWorkouts";
 
 const Container = styled.div`
   flex: 1;
@@ -102,6 +103,8 @@ const Workouts = () => {
     }
   }, [date]);
 
+  const groupedWorkouts = groupWorkouts(todaysWorkouts);
+
   useEffect(() => {
     getTodaysWorkout();
   }, [getTodaysWorkout]);
@@ -131,10 +134,11 @@ const Workouts = () => {
               <CircularProgress />
             ) : (
               <CardWrapper>
-                {todaysWorkouts.map((workout) => (
+                {                groupedWorkouts.map(({ key, workout, totals }) => (
                   <WorkoutCard
-                    key={workout._id || workout.id}
+                    key={key}
                     workout={workout}
+                    totals={totals}
                   />
                 ))}
               </CardWrapper>

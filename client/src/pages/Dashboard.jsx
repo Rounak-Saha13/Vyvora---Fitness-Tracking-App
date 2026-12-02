@@ -7,6 +7,7 @@ import CategoryChart from "../components/cards/CategoryChart";
 import AddWorkout from "../components/AddWorkout";
 import WorkoutCard from "../components/cards/WorkoutCard";
 import { addWorkout, getDashboardDetails, getWorkouts } from "../api";
+import { groupWorkouts } from "../utils/groupWorkouts";
 
 const Container = styled.div`
   flex: 1;
@@ -71,7 +72,7 @@ const CardWrapper = styled.div`
   }
 `;
 
-const Dashboard = () => {
+const Dashboard = ({ onNotify }) => {
   const [data, setData] = useState();
   const [buttonLoading, setButtonLoading] = useState(false);
   const [todaysWorkouts, setTodaysWorkouts] = useState([]);
@@ -101,21 +102,34 @@ const Dashboard = () => {
     setButtonLoading(true);
     const token = localStorage.getItem("vyvora-app-token");
 
-    await addWorkout(token, { workoutString: workout })
-      .then((res) => {
-        dashboardData();
-        getTodaysWorkout();
-        setButtonLoading(false);
-      })
-      .catch((err) => {
-        alert(
-          err?.response?.data?.message ||
-            err.message ||
-            "Failed to add workout"
+    try {
+      const response = await addWorkout(token, { workoutString: workout });
+      onNotify(
+        response.data?.message || "Workout added successfully.",
+        "success"
+      );
+
+      try {
+        await Promise.all([dashboardData(), getTodaysWorkout()]);
+      } catch {
+        onNotify(
+          "Workout was saved, but the dashboard could not refresh. Please reload.",
+          "warning"
         );
-        setButtonLoading(false);
-      });
+      }
+    } catch (error) {
+      onNotify(
+        error.response?.data?.message ||
+          error.message ||
+          "Failed to add workout.",
+        "error"
+      );
+    } finally {
+      setButtonLoading(false);
+    }
   };
+
+  const groupedTodaysWorkouts = groupWorkouts(todaysWorkouts);
 
   useEffect(() => {
     dashboardData();
@@ -148,10 +162,11 @@ const Dashboard = () => {
           <Title>Today's Workouts</Title>
 
           <CardWrapper>
-            {todaysWorkouts.map((workout) => (
+            {groupedTodaysWorkouts.map(({ key, workout, totals }) => (
               <WorkoutCard
-                key={workout._id || workout.id}
+                key={key}
                 workout={workout}
+                totals={totals}
               />
             ))}
           </CardWrapper>

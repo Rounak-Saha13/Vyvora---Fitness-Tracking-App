@@ -2,8 +2,20 @@ import React, { useState } from "react";
 import styled from "styled-components";
 import LogoImg from "../utils/Images/Logo.png";
 import { Link as LinkR, NavLink } from "react-router-dom";
-import { MenuRounded } from "@mui/icons-material";
-import { Avatar } from "@mui/material";
+import {
+  CloseRounded,
+  LogoutRounded,
+  MenuRounded,
+} from "@mui/icons-material";
+import {
+  Avatar,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
+} from "@mui/material";
 import { useDispatch } from "react-redux";
 import { logout } from "../redux/reducers/userSlice";
 
@@ -127,9 +139,31 @@ const MobileMenu = styled.ul`
   z-index: ${({ isOpen }) => (isOpen ? "1000" : "-1000")};
 `;
 
+const getInitials = (name) => {
+  const nameParts = (name || "").trim().split(/\s+/).filter(Boolean);
+  if (nameParts.length === 0) return "?";
+  if (nameParts.length === 1) return nameParts[0].slice(0, 2).toUpperCase();
+  return `${nameParts[0][0]}${nameParts[nameParts.length - 1][0]}`.toUpperCase();
+};
+
+const getAvatarColor = (initials) => {
+  const hash = initials
+    .split("")
+    .reduce((value, character) => value * 31 + character.charCodeAt(0), 0);
+  return `hsl(${hash % 360}, 65%, 38%)`;
+};
+
 const Navbar = ({ currentUser }) => {
   const dispatch = useDispatch();
   const [isOpen, setisOpen] = useState(false);
+  const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
+  const initials = getInitials(currentUser?.name);
+
+  const handleLogout = () => {
+    setLogoutDialogOpen(false);
+    dispatch(logout());
+  };
+
   return (
     <Nav>
       <NavContainer>
@@ -157,10 +191,77 @@ const Navbar = ({ currentUser }) => {
         </NavItems>
 
         <UserContainer>
-          <Avatar src={currentUser?.img}>{currentUser?.name[0]}</Avatar>
-          <TextButton onClick={() => dispatch(logout())}>Logout</TextButton>
+          <Avatar
+            src={currentUser?.img}
+            alt={currentUser?.name || "User profile"}
+            sx={{
+              bgcolor: getAvatarColor(initials),
+              color: "#fff",
+              fontWeight: 700,
+            }}
+          >
+            {initials}
+          </Avatar>
+          <TextButton onClick={() => setLogoutDialogOpen(true)}>
+            Logout
+          </TextButton>
         </UserContainer>
       </NavContainer>
+      <Dialog
+        open={logoutDialogOpen}
+        onClose={() => setLogoutDialogOpen(false)}
+        aria-labelledby="logout-dialog-title"
+        aria-describedby="logout-dialog-description"
+      >
+        <DialogTitle id="logout-dialog-title">Confirm logout</DialogTitle>
+        <DialogContent>
+          <DialogContentText id="logout-dialog-description">
+            Are you sure you want to log out?
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions sx={{ gap: 1.5, px: 3, pb: 2.5 }}>
+          <Button
+            onClick={() => setLogoutDialogOpen(false)}
+            variant="outlined"
+            startIcon={<CloseRounded />}
+            autoFocus
+            sx={{
+              borderColor: "#cbd5e1",
+              borderRadius: "10px",
+              color: "#475569",
+              fontWeight: 700,
+              px: 2,
+              textTransform: "none",
+              "&:hover": {
+                backgroundColor: "#f8fafc",
+                borderColor: "#64748b",
+              },
+            }}
+          >
+            Cancel
+          </Button>
+          <Button
+            onClick={handleLogout}
+            variant="contained"
+            color="error"
+            startIcon={<LogoutRounded />}
+            sx={{
+              background: "linear-gradient(135deg, #ef4444 0%, #be123c 100%)",
+              borderRadius: "10px",
+              boxShadow: "0 6px 16px rgba(190, 18, 60, 0.28)",
+              fontWeight: 700,
+              px: 2.25,
+              textTransform: "none",
+              "&:hover": {
+                background: "linear-gradient(135deg, #dc2626 0%, #9f1239 100%)",
+                boxShadow: "0 8px 20px rgba(190, 18, 60, 0.36)",
+              },
+            }}
+          >
+            Logout
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Nav>
   );
 };
