@@ -174,7 +174,7 @@ export const getFoodRecommendations = async (req, res, next) => {
               content: `Generate a realistic, appetizing food photograph for this dish: ${recommendation.imagePrompt}`,
             },
           ],
-          modalities: ["image", "text"],
+          modalities: ["image"],
         },
         apiKey
       );
