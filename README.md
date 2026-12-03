@@ -140,7 +140,14 @@ Create a `.env` file inside the **server** directory.
 MONGO_URL=your_mongodb_connection_string
 JWT=your_jwt_secret
 PORT=8080
+GEMINI_API_KEY=your_rotated_gemini_api_key
+GEMINI_TEXT_MODEL=gemini-flash-latest
+GEMINI_IMAGE_MODEL=your_enabled_image_generation_model
 ```
+
+The dashboard's AI refuel cards use the text model for food ideas and the image
+model for generated food photos. Keep the Gemini key on the server only; the
+image model must support image output through `generateContent`.
 
 ---
 

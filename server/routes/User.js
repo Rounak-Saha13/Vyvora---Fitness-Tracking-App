@@ -12,6 +12,7 @@ import {
   updateTutorial,
 } from "../controllers/User.js";
 import { verifyToken } from "../middleware/verifyToken.js";
+import { getFoodRecommendations } from "../controllers/FoodRecommendations.js";
 
 const router = express.Router();
 
@@ -20,6 +21,7 @@ router.post("/signin", UserLogin);
 router.put("/profile", verifyToken, updateUserProfile);
 
 router.get("/dashboard", verifyToken, getUserDashboard);
+router.post("/food-recommendations", verifyToken, getFoodRecommendations);
 router.get("/workout", verifyToken, getWorkoutsByDate);
 router.post("/workout", verifyToken, addWorkout);
 

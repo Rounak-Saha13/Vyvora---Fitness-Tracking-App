@@ -6,6 +6,7 @@ import { counts } from "../utils/data";
 import CountsCard from "../components/cards/CountsCard";
 import WeeklyStatCard from "../components/cards/WeeklyStatCard";
 import CategoryChart from "../components/cards/CategoryChart";
+import AiFoodRecommendations from "../components/cards/AiFoodRecommendations";
 import AddWorkout from "../components/AddWorkout";
 import WorkoutCard from "../components/cards/WorkoutCard";
 import { addWorkout, getDashboardDetails, getWorkouts } from "../api";
@@ -340,6 +341,7 @@ const Dashboard = ({ onNotify }) => {
   };
 
   const groupedTodaysWorkouts = groupWorkouts(todaysWorkouts);
+  const todaysCalories = getTotalCaloriesBurned(todaysWorkouts);
   const weeklyCalories = getTotalCaloriesBurned(weeklyWorkouts);
   const { percentage: weeklyProgress } =
     getWeeklyCalorieProgress(weeklyCalories);
@@ -392,6 +394,12 @@ const Dashboard = ({ onNotify }) => {
             buttonLoading={buttonLoading}
           />
         </AnalyticsGrid>
+
+        <AiFoodRecommendations
+          workouts={todaysWorkouts}
+          caloriesBurned={todaysCalories}
+          onNotify={onNotify}
+        />
 
         <Section>
           <SectionHeader>
