@@ -283,7 +283,7 @@ const AiFoodRecommendations = ({ workouts = [], caloriesBurned, onNotify }) => {
 
       <Footnote>
         Food calories are estimates, not a medical or nutrition plan. AI generation
-        sends today’s estimated calories and workout categories to Gemini.
+        sends today's estimated calories and workout categories to OpenRouter.
       </Footnote>
     </Section>
   );

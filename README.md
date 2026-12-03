@@ -140,14 +140,14 @@ Create a `.env` file inside the **server** directory.
 MONGO_URL=your_mongodb_connection_string
 JWT=your_jwt_secret
 PORT=8080
-GEMINI_API_KEY=your_rotated_gemini_api_key
-GEMINI_TEXT_MODEL=gemini-flash-latest
-GEMINI_IMAGE_MODEL=your_enabled_image_generation_model
+OPENROUTER_API_KEY=your_rotated_openrouter_api_key
+OPENROUTER_TEXT_MODEL=openai/gpt-oss-120b
+OPENROUTER_IMAGE_MODEL=bytedance-seed/seedream-4.5
 ```
 
-The dashboard's AI refuel cards use the text model for food ideas and the image
-model for generated food photos. Keep the Gemini key on the server only; the
-image model must support image output through `generateContent`.
+The dashboard's AI refuel cards use OpenRouter for both food ideas and generated
+food images. Keep the OpenRouter key on the server only; the configured image
+model must support image output.
 
 ---
 
