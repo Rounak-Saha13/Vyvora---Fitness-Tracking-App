@@ -4,23 +4,38 @@ import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
 
 const Card = styled.div`
-  width: 330px;
-  min-height: 430px;
-  background: ${({ theme }) => theme.card};
-  border-radius: 16px;
-  box-shadow: 0px 5px 18px rgba(0, 0, 0, 0.15);
+  width: 100%;
+  max-width: 390px;
+  justify-self: center;
+  min-width: 0;
+  border: 1px solid #e8eef6;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 14px 30px rgba(35, 55, 92, 0.08);
   overflow: hidden;
 `;
 
-const AddCard = styled(Card)`
+const AddCard = styled.button`
+  width: 100%;
+  min-height: 340px;
+  padding: 24px;
+  border: 1px dashed #b8c8df;
+  border-radius: 20px;
+  color: inherit;
+  background:
+    radial-gradient(circle at 50% 34%, rgba(59, 130, 246, 0.12), transparent 150px),
+    linear-gradient(160deg, #ffffff, #f8fbff);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: 0.3s;
+  font-family: inherit;
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 
   &:hover {
-    transform: translateY(-6px);
+    transform: translateY(-4px);
+    border-color: #60a5fa;
+    box-shadow: 0 18px 34px rgba(37, 99, 235, 0.12);
   }
 `;
 
@@ -32,21 +47,31 @@ const AddContent = styled.div`
 `;
 
 const AddCircle = styled.div`
-  width: 70px;
-  height: 70px;
-  border-radius: 50%;
-  background: ${({ theme }) => theme.primary};
-  color: white;
+  width: 66px;
+  height: 66px;
+  border-radius: 21px;
+  background: linear-gradient(145deg, #3b82f6, #1d4ed8);
+  color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 12px 24px rgba(37, 99, 235, 0.26);
 `;
 
 const AddText = styled.div`
-  margin-top: 20px;
-  font-size: 20px;
-  font-weight: 600;
-  color: ${({ theme }) => theme.text_primary};
+  margin-top: 18px;
+  color: #172033;
+  font-size: 18px;
+  font-weight: 800;
+`;
+
+const AddHint = styled.div`
+  max-width: 210px;
+  margin-top: 6px;
+  color: #94a3b8;
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
 `;
 
 const Form = styled.div`
@@ -57,26 +82,46 @@ const Form = styled.div`
 `;
 
 const Heading = styled.div`
-  font-size: 22px;
-  font-weight: 600;
-  color: ${({ theme }) => theme.primary};
+  color: #172033;
+  font-size: 20px;
+  font-weight: 800;
 `;
 
 const Input = styled.input`
-  padding: 12px;
-  border-radius: 10px;
-  border: 1px solid ${({ theme }) => theme.text_secondary + "55"};
+  box-sizing: border-box;
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
   outline: none;
-  font-size: 14px;
+  color: #26344d;
+  background: #fbfdff;
+  font: inherit;
+  font-size: 12px;
+
+  &:focus {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  }
 `;
 
 const TextArea = styled.textarea`
-  padding: 12px;
-  border-radius: 10px;
-  border: 1px solid ${({ theme }) => theme.text_secondary + "55"};
+  box-sizing: border-box;
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
   resize: none;
   outline: none;
-  font-size: 14px;
+  color: #26344d;
+  background: #fbfdff;
+  font: inherit;
+  font-size: 12px;
+
+  &:focus {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  }
 `;
 
 const ButtonContainer = styled.div`
@@ -95,23 +140,26 @@ const Button = styled.button`
 
   height: 48px;
 
-  border: none;
-  border-radius: 10px;
+  border: 1px solid ${({ primary }) => (primary ? "transparent" : "#e2e8f0")};
+  border-radius: 11px;
   cursor: pointer;
 
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 800;
   font-family: inherit;
 
   transition: all 0.25s ease;
 
-  background: ${({ primary, theme }) =>
-    primary ? theme.primary : "#ddd"};
+  background: ${({ primary }) =>
+    primary
+      ? "linear-gradient(135deg, #3b82f6, #1d4ed8)"
+      : "#ffffff"};
 
-  color: ${({ primary }) => (primary ? "#fff" : "#222")};
+  color: ${({ primary }) => (primary ? "#fff" : "#64748b")};
 
   &:hover {
-    opacity: 0.9;
+    transform: translateY(-1px);
+    opacity: 0.95;
   }
 
   svg {
@@ -150,7 +198,8 @@ const AddTutorial = ({ onAdd }) => {
       return;
     }
 
-    await onAdd(tutorial);
+    const added = await onAdd(tutorial);
+    if (!added) return;
 
     setTutorial({
       title: "",
@@ -165,13 +214,14 @@ const AddTutorial = ({ onAdd }) => {
 
   if (!open) {
     return (
-      <AddCard onClick={() => setOpen(true)}>
+      <AddCard type="button" onClick={() => setOpen(true)}>
         <AddContent>
           <AddCircle>
             <AddIcon sx={{ fontSize: 40 }} />
           </AddCircle>
 
-          <AddText>Add Tutorial</AddText>
+          <AddText>Create a tutorial</AddText>
+          <AddHint>Share a technique or guide with your training library.</AddHint>
         </AddContent>
       </AddCard>
     );

@@ -9,8 +9,17 @@ export const userSlice = createSlice({
   initialState,
   reducers: {
     loginSuccess: (state, action) => {
-      state.currentUser = action.payload.user;
+      const user = { ...action.payload.user };
+      delete user.password;
+      state.currentUser = user;
       localStorage.setItem("vyvora-app-token", action.payload.token);
+    },
+    updateProfile: (state, action) => {
+      if (state.currentUser) {
+        const user = { ...state.currentUser, ...action.payload };
+        delete user.password;
+        state.currentUser = user;
+      }
     },
     logout: (state) => {
       state.currentUser = null;
@@ -19,6 +28,6 @@ export const userSlice = createSlice({
   },
 });
 
-export const { loginSuccess, logout } = userSlice.actions;
+export const { loginSuccess, updateProfile, logout } = userSlice.actions;
 
 export default userSlice.reducer;

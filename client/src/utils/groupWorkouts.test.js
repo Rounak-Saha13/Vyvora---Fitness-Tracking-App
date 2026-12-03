@@ -34,11 +34,31 @@ describe("groupWorkouts", () => {
       sessions: 2,
       sets: 5,
       reps: 54,
+      distance: 0,
       duration: 25,
       calories: 135,
       maxWeight: 25,
     });
     expect(workouts.map(({ _id }) => _id)).toEqual(["first", "second"]);
+  });
+
+  it("sums cardio distance across repeated same-day sessions", () => {
+    const groups = groupWorkouts([
+      {
+        date: "2026-12-02T09:00:00",
+        category: "Cardio",
+        workoutName: "Treadmill Run",
+        distance: 5,
+      },
+      {
+        date: "2026-12-02T18:00:00",
+        category: "Cardio",
+        workoutName: "Treadmill Run",
+        distance: 2.5,
+      },
+    ]);
+
+    expect(groups[0].totals.distance).toBe(7.5);
   });
 
   it("keeps different exercises or dates in separate groups", () => {

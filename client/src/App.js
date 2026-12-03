@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Alert, Snackbar } from "@mui/material";
 import { ThemeProvider, styled } from "styled-components";
 import { lightTheme } from "./utils/Themes";
@@ -10,6 +10,7 @@ import Dashboard from "./pages/Dashboard";
 import Workouts from "./pages/Workouts";
 import Tutorials from "./pages/Tutorials";
 import AboutUs from "./pages/AboutUs";
+import Profile from "./pages/Profile";
 
 const Container = styled.div`
   width: 100%;
@@ -26,7 +27,10 @@ const Container = styled.div`
 function App() {
   const { currentUser } = useSelector((state) => state.user);
   const [notification, setNotification] = useState(null);
-  const notify = (message, severity) => setNotification({ message, severity });
+  const notify = useCallback(
+    (message, severity) => setNotification({ message, severity }),
+    []
+  );
 
   return (
     <ThemeProvider theme={lightTheme}>
@@ -37,7 +41,16 @@ function App() {
             <Routes>
               <Route path="/" exact element={<Dashboard onNotify={notify} />} />
               <Route path="/workouts" exact element={<Workouts />} />
-              <Route path="/tutorials" exact element={<Tutorials />} />
+              <Route
+                path="/profile"
+                exact
+                element={<Profile onNotify={notify} />}
+              />
+              <Route
+                path="/tutorials"
+                exact
+                element={<Tutorials onNotify={notify} />}
+              />
               <Route path="/aboutus" exact element={<AboutUs />} />
             </Routes>
           </Container>

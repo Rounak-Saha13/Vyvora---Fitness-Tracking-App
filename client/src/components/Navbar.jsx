@@ -3,9 +3,11 @@ import styled from "styled-components";
 import LogoImg from "../utils/Images/Logo.png";
 import { Link as LinkR, NavLink } from "react-router-dom";
 import {
+  ArrowDropDownRounded,
   CloseRounded,
   LogoutRounded,
   MenuRounded,
+  PersonOutlineRounded,
 } from "@mui/icons-material";
 import {
   Avatar,
@@ -15,6 +17,11 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
+  IconButton,
+  ListItemIcon,
+  ListItemText,
+  Menu,
+  MenuItem,
 } from "@mui/material";
 import { useDispatch } from "react-redux";
 import { logout } from "../redux/reducers/userSlice";
@@ -105,6 +112,21 @@ const UserContainer = styled.div`
   padding: 0 6px;
   color: ${({ theme }) => theme.primary};
 `;
+const AvatarTrigger = styled(IconButton)`
+  && {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid ${({ theme }) => theme.text_secondary + "30"};
+    border-radius: 999px;
+    color: ${({ theme }) => theme.text_secondary};
+
+    &:hover {
+      background: ${({ theme }) => theme.primary + "10"};
+      border-color: ${({ theme }) => theme.primary + "55"};
+    }
+  }
+`;
 const TextButton = styled.div`
   text-align: end;
   color: ${({ theme }) => theme.secondary};
@@ -157,6 +179,7 @@ const Navbar = ({ currentUser }) => {
   const dispatch = useDispatch();
   const [isOpen, setisOpen] = useState(false);
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
+  const [profileMenuAnchor, setProfileMenuAnchor] = useState(null);
   const initials = getInitials(currentUser?.name);
 
   const handleLogout = () => {
@@ -191,22 +214,50 @@ const Navbar = ({ currentUser }) => {
         </NavItems>
 
         <UserContainer>
-          <Avatar
-            src={currentUser?.img}
-            alt={currentUser?.name || "User profile"}
-            sx={{
-              bgcolor: getAvatarColor(initials),
-              color: "#fff",
-              fontWeight: 700,
-            }}
+          <AvatarTrigger
+            aria-label="Open profile menu"
+            aria-haspopup="menu"
+            aria-expanded={Boolean(profileMenuAnchor)}
+            onClick={(event) => setProfileMenuAnchor(event.currentTarget)}
           >
-            {initials}
-          </Avatar>
+            <Avatar
+              src={currentUser?.img}
+              alt={currentUser?.name || "User profile"}
+              sx={{
+                width: 38,
+                height: 38,
+                bgcolor: getAvatarColor(initials),
+                color: "#fff",
+                fontWeight: 700,
+              }}
+            >
+              {initials}
+            </Avatar>
+            <ArrowDropDownRounded />
+          </AvatarTrigger>
           <TextButton onClick={() => setLogoutDialogOpen(true)}>
             Logout
           </TextButton>
         </UserContainer>
       </NavContainer>
+      <Menu
+        anchorEl={profileMenuAnchor}
+        open={Boolean(profileMenuAnchor)}
+        onClose={() => setProfileMenuAnchor(null)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+        transformOrigin={{ vertical: "top", horizontal: "right" }}
+      >
+        <MenuItem
+          component={LinkR}
+          to="/profile"
+          onClick={() => setProfileMenuAnchor(null)}
+        >
+          <ListItemIcon>
+            <PersonOutlineRounded fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>Profile</ListItemText>
+        </MenuItem>
+      </Menu>
       <Dialog
         open={logoutDialogOpen}
         onClose={() => setLogoutDialogOpen(false)}

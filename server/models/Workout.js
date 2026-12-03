@@ -24,6 +24,9 @@ const WorkoutSchema = new mongoose.Schema(
     weight: {
       type: Number,
     },
+    distance: {
+      type: Number,
+    },
     duration: {
       type: Number,
     },

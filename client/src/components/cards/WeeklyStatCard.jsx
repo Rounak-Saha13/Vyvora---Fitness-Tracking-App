@@ -1,14 +1,33 @@
 import React from "react";
 import styled from "styled-components";
-import { BarChart } from "@mui/x-charts/BarChart";
+import { BarChart, BarElementPath } from "@mui/x-charts/BarChart";
+
+const barColors = [
+  "#2563EB",
+  "#06B6D4",
+  "#14B8A6",
+  "#84CC16",
+  "#F59E0B",
+  "#F97316",
+  "#8B5CF6",
+];
+
+const MultiColorBar = (props) => {
+  const color = barColors[props.ownerState.dataIndex % barColors.length];
+  const ownerState = { ...props.ownerState, color };
+
+  return <BarElementPath {...props} color={color} ownerState={ownerState} />;
+};
 
 const Card = styled.div`
   flex: 1;
-  min-width: 280px;
+  min-width: 0;
   padding: 24px;
-  border: 1px solid ${({ theme }) => theme.text_primary + 20};
-  border-radius: 14px;
-  box-shadow: 1px 6px 20px 0px ${({ theme }) => theme.primary + 15};
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 20px;
+  box-shadow: 0 16px 34px rgba(35, 55, 92, 0.09);
+  background:
+    linear-gradient(160deg, #ffffff 70%, #fff8ef 100%);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -37,9 +56,10 @@ const WeeklyStatCard = ({ data }) => {
           series={[
             {
               data: data?.totalWeeksCaloriesBurnt?.caloriesBurned,
-              color: "#FF8F00",
+              color: barColors[0],
             },
           ]}
+          slots={{ bar: MultiColorBar }}
           height={300}
         />
       )}

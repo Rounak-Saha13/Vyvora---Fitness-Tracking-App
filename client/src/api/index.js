@@ -6,6 +6,10 @@ const API = axios.create({
 
 export const UserSignUp = async (data) => API.post("/user/signup", data);
 export const UserSignIn = async (data) => API.post("/user/signin", data);
+export const updateUserProfile = async (token, data) =>
+  API.put("/user/profile", data, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
 
 export const getDashboardDetails = async (token) =>
   API.get("/user/dashboard", {

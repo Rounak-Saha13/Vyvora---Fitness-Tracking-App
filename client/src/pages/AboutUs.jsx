@@ -19,122 +19,218 @@ import { Chip, Stack } from "@mui/material";
 
 const Container = styled.div`
   width: 100%;
+  min-height: 100%;
   overflow-x: hidden;
+  background: #f5f8fc;
 `;
 
 const Hero = styled.div`
-  height: 430px;
+  min-height: 390px;
+  width: min(100% - 40px, 1440px);
+  margin: 20px auto 0;
+  padding: 48px;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 30px;
+  position: relative;
+  overflow: hidden;
   background: linear-gradient(
-      rgba(16, 24, 40, 0.75),
-      rgba(16, 24, 40, 0.8)
+      100deg,
+      rgba(11, 22, 42, 0.9),
+      rgba(11, 22, 42, 0.57)
     ),
     url("https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=1600");
-
   background-size: cover;
   background-position: center;
-
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
-  text-align: center;
+  box-shadow: 0 24px 60px rgba(24, 47, 86, 0.2);
+
+  &::after {
+    content: "";
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    right: -100px;
+    bottom: -180px;
+    border: 34px solid rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  @media (max-width: 640px) {
+    min-height: 330px;
+    width: calc(100% - 28px);
+    margin-top: 14px;
+    padding: 28px 22px;
+    border-radius: 24px;
+  }
 `;
 
 const HeroContent = styled.div`
+  max-width: 680px;
+  position: relative;
+  z-index: 1;
   color: white;
-  padding: 20px;
+`;
+
+const HeroEyebrow = styled.div`
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 8px 12px;
+  border: 1px solid rgba(191, 219, 254, 0.32);
+  border-radius: 999px;
+  color: #dbeafe;
+  background: rgba(15, 23, 42, 0.3);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 `;
 
 const HeroTitle = styled.h1`
-  font-size: 58px;
-  margin-bottom: 20px;
-  font-weight: 700;
+  margin: 0;
+  font-size: clamp(42px, 7vw, 72px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.06em;
 
-  @media (max-width:768px){
-    font-size:42px;
+  span {
+    color: #93c5fd;
   }
 `;
 
 const HeroSubtitle = styled.p`
-  font-size: 20px;
-  opacity: .9;
-  max-width:700px;
+  max-width: 590px;
+  margin: 18px 0 0;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 16px;
+  line-height: 1.75;
 
-  @media (max-width:768px){
-    font-size:16px;
+  @media (max-width: 640px) {
+    font-size: 14px;
   }
 `;
 
 const Section = styled.div`
-  max-width: 1200px;
-  margin: auto;
-  padding: 70px 25px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 58px 24px;
+
+  @media (max-width: 640px) {
+    padding: 40px 18px;
+  }
 `;
 
 const Title = styled.div`
-  display:flex;
-  align-items:center;
-  gap:12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  color: #172033;
+  font-size: clamp(25px, 3vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
 
-  color:${({ theme }) => theme.primary};
-
-  font-size:34px;
-  font-weight:700;
-
-  margin-bottom:25px;
+  svg {
+    color: #2563eb;
+    font-size: 29px;
+  }
 `;
 
 const Text = styled.p`
-  color:${({ theme }) => theme.text_secondary};
-  line-height:1.9;
-  font-size:17px;
+  margin: 0;
+  color: #64748b;
+  line-height: 1.8;
+  font-size: 14px;
 `;
 
 const Grid = styled.div`
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
-  gap:25px;
-  margin-top:35px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 18px;
+  margin-top: 26px;
 `;
 
 const Card = styled.div`
-  background:${({ theme }) => theme.card};
-  border-radius:22px;
-  padding:30px;
-  box-shadow:0 10px 30px rgba(0,0,0,.08);
-  transition:.35s;
+  min-height: 190px;
+  padding: 24px;
+  border: 1px solid #e8eef6;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 100% 0, rgba(59, 130, 246, 0.07), transparent 150px),
+    #ffffff;
+  box-shadow: 0 12px 30px rgba(35, 55, 92, 0.06);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
 
-  &:hover{
-    transform:translateY(-8px);
-    box-shadow:0 18px 40px rgba(0,0,0,.15);
+  &:hover {
+    transform: translateY(-5px);
+    border-color: #d4e2f5;
+    box-shadow: 0 20px 38px rgba(35, 55, 92, 0.12);
   }
 `;
 
 const CardTitle = styled.div`
-  display:flex;
-  align-items:center;
-  gap:12px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 14px;
+  color: #172033;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 
-  font-size:22px;
-  font-weight:600;
-
-  color:${({ theme }) => theme.primary};
-
-  margin-bottom:15px;
+  svg {
+    flex: 0 0 auto;
+    color: #2563eb;
+    font-size: 22px;
+  }
 `;
 
 const ContactCard = styled(Card)`
-  text-align:center;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+`;
+
+const WhyTags = styled(Stack)`
+  && {
+    gap: 12px;
+    margin-top: 24px;
+  }
+`;
+
+const WhyTag = styled(Chip)`
+  && {
+    height: 42px;
+    border: 1px solid ${({ $tone }) => `${$tone}30`};
+    border-radius: 14px;
+    color: ${({ $tone }) => $tone};
+    background: ${({ $tone }) => `${$tone}12`};
+    font-weight: 700;
+    transition: transform 160ms ease, box-shadow 160ms ease;
+  }
+
+  && .MuiChip-icon {
+    color: ${({ $tone }) => $tone};
+  }
+
+  &&:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px ${({ $tone }) => `${$tone}20`};
+  }
 `;
 
 const Footer = styled.div`
-  padding:35px;
-  text-align:center;
-
-  border-top:1px solid ${({ theme }) => theme.text_secondary}22;
-
-  color:${({ theme }) => theme.text_secondary};
-
-  font-size:15px;
+  padding: 28px 20px 34px;
+  border-top: 1px solid #e4eaf2;
+  color: #64748b;
+  text-align: center;
+  font-size: 13px;
 `;
 
 const About = () => {
@@ -146,9 +242,13 @@ const About = () => {
             <Hero>
 
                 <HeroContent>
+                    <HeroEyebrow>
+                        <FitnessCenter sx={{ fontSize: 15 }} />
+                        Built for your everyday progress
+                    </HeroEyebrow>
 
                     <HeroTitle>
-                        Vyvora
+                        Vyvora<span>.</span>
                     </HeroTitle>
 
                     <HeroSubtitle>
@@ -250,48 +350,49 @@ const About = () => {
                     Why Choose Vyvora?
                 </Title>
 
-                <Stack
+                <WhyTags
                     direction="row"
-                    spacing={2}
                     flexWrap="wrap"
                     useFlexGap
-                    mt={3}
                 >
 
-                    <Chip
+                    <WhyTag
                         icon={<CheckCircle />}
                         label="User Friendly"
-                        color="primary"
+                        $tone="#2563eb"
                     />
 
-                    <Chip
+                    <WhyTag
                         icon={<CheckCircle />}
                         label="Secure Authentication"
-                        color="success"
+                        $tone="#059669"
                     />
 
-                    <Chip
+                    <WhyTag
                         icon={<CheckCircle />}
                         label="Responsive Design"
-                        color="secondary"
+                        $tone="#7c3aed"
                     />
 
-                    <Chip
+                    <WhyTag
                         icon={<CheckCircle />}
                         label="Workout Management"
+                        $tone="#ea580c"
                     />
 
-                    <Chip
+                    <WhyTag
                         icon={<CheckCircle />}
                         label="Progress Insights"
+                        $tone="#0891b2"
                     />
 
-                    <Chip
+                    <WhyTag
                         icon={<CheckCircle />}
                         label="Continuous Improvements"
+                        $tone="#db2777"
                     />
 
-                </Stack>
+                </WhyTags>
 
             </Section>
 

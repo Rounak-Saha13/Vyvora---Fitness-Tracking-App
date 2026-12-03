@@ -8,6 +8,12 @@ import Tutorial from "../models/Tutorials.js";
 
 dotenv.config();
 
+const toPublicUser = (user) => {
+  const publicUser = user.toObject();
+  delete publicUser.password;
+  return publicUser;
+};
+
 export const UserRegister = async (req, res, next) => {
   try {
     const { email, password, name, img } = req.body;
@@ -31,7 +37,7 @@ export const UserRegister = async (req, res, next) => {
     const token = jwt.sign({ id: createdUser._id }, process.env.JWT, {
       expiresIn: "9999 years",
     });
-    return res.status(200).json({ token, user });
+    return res.status(200).json({ token, user: toPublicUser(createdUser) });
   } catch (error) {
     return next(error);
   }
@@ -57,7 +63,85 @@ export const UserLogin = async (req, res, next) => {
       expiresIn: "9999 years",
     });
 
-    return res.status(200).json({ token, user });
+    return res.status(200).json({ token, user: toPublicUser(user) });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const updateUserProfile = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.user?.id);
+    if (!user) {
+      return next(createError(404, "User not found"));
+    }
+
+    const { name, img, currentPassword, newPassword } = req.body;
+
+    if (name !== undefined) {
+      if (typeof name !== "string" || !name.trim()) {
+        return next(createError(400, "Name cannot be empty"));
+      }
+      user.name = name.trim();
+    }
+
+    if (img !== undefined) {
+      if (img !== null && typeof img !== "string") {
+        return next(createError(400, "Profile image must be a URL"));
+      }
+
+      const imageUrl = typeof img === "string" ? img.trim() : "";
+      if (imageUrl) {
+        let parsedImageUrl;
+        try {
+          parsedImageUrl = new URL(imageUrl);
+        } catch {
+          return next(createError(400, "Enter a valid profile image URL"));
+        }
+
+        if (!["http:", "https:"].includes(parsedImageUrl.protocol)) {
+          return next(createError(400, "Profile image URL must use HTTP or HTTPS"));
+        }
+      }
+      user.img = imageUrl || null;
+    }
+
+    if (currentPassword !== undefined || newPassword !== undefined) {
+      if (
+        typeof currentPassword !== "string" ||
+        typeof newPassword !== "string" ||
+        !currentPassword ||
+        !newPassword
+      ) {
+        return next(createError(400, "Enter your current and new passwords"));
+      }
+
+      if (newPassword.length < 8) {
+        return next(createError(400, "New password must be at least 8 characters"));
+      }
+
+      const isCurrentPasswordCorrect = await bcrypt.compare(
+        currentPassword,
+        user.password
+      );
+      if (!isCurrentPasswordCorrect) {
+        return next(createError(403, "Current password is incorrect"));
+      }
+
+      user.password = await bcrypt.hash(newPassword, 10);
+    }
+
+    await user.save();
+
+    return res.status(200).json({
+      user: {
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        img: user.img,
+        age: user.age,
+      },
+    });
   } catch (error) {
     return next(error);
   }
@@ -262,7 +346,7 @@ export const addWorkout = async (req, res, next) => {
       }
 
       const category = block[0].substring(1).trim();
-      const workoutDetails = parseWorkoutLine(block);
+      const workoutDetails = parseWorkoutLine(block, category);
       if (!workoutDetails) {
         return next(createError(400, "Please enter in proper format."));
       }
@@ -284,11 +368,41 @@ export const addWorkout = async (req, res, next) => {
 };
 
 // Function to parse workout details from a line
-const parseWorkoutLine = (parts) => {
+const parseWorkoutLine = (parts, category) => {
   const details = {};
   const normalized = parts.map((part) => part.trim());
   if (normalized.length >= 5) {
     details.workoutName = normalized[1].substring(1).trim();
+
+    if (category.toLowerCase() === "cardio") {
+      const sessionLine = normalized.find((line) =>
+        /\b(sessions?|sets?)\b/i.test(line)
+      );
+      const distanceLine = normalized.find((line) => /\bkm\b/i.test(line));
+      const durationLine = normalized.find((line) => /\bmin\b/i.test(line));
+      const sessionText = sessionLine?.substring(1).trim();
+      const sessionMatch =
+        sessionText?.match(/^(\d+(?:\.\d+)?)\s*sessions?\b/i) ||
+        sessionText?.match(
+          /^(\d+(?:\.\d+)?)\s*sets?\s*(?:[xX]|\s+)\s*\d+\s*reps?\b/i
+        );
+      const distanceMatch = distanceLine?.match(/(\d+(?:\.\d+)?)\s*km\b/i);
+      const durationMatch = durationLine
+        ?.substring(1)
+        .trim()
+        .match(/^(\d+(?:\.\d+)?)\s*min\b/i);
+
+      if (!sessionMatch || !distanceMatch || !durationMatch) {
+        return null;
+      }
+
+      details.sets = parseFloat(sessionMatch[1]);
+      details.reps = 1;
+      details.weight = 0;
+      details.distance = parseFloat(distanceMatch[1]);
+      details.duration = parseFloat(durationMatch[1]);
+      return details;
+    }
 
     const weightLine = normalized.find((line) => line.toLowerCase().includes("kg"));
     const durationLine = normalized.find((line) => line.toLowerCase().includes("min"));
@@ -337,10 +451,9 @@ const parseWorkoutLine = (parts) => {
 
 // Function to calculate calories burnt for a workout
 const calculateCaloriesBurnt = (workoutDetails) => {
-  const durationInMinutes = parseInt(workoutDetails.duration);
-  const weightInKg = parseInt(workoutDetails.weight);
-  const caloriesBurntPerMinute = 5; // Sample value, actual calculation may vary
-  return durationInMinutes * caloriesBurntPerMinute * weightInKg;
+  const durationInMinutes = parseFloat(workoutDetails.duration);
+  const estimatedCaloriesPerMinute = 5;
+  return durationInMinutes * estimatedCaloriesPerMinute;
 };
 
 export const getTutorials = async (req, res, next) => {
