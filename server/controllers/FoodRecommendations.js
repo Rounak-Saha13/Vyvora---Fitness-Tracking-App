@@ -32,11 +32,6 @@ const requestCloudflareAI = async (accountId, apiToken, model, input) => {
   return data;
 };
 
-const getRecommendationText = (response) => {
-  const content = response?.result?.response;
-  return typeof content === "string" ? content.trim() : "";
-};
-
 const getGeneratedImage = (response) => {
   const image = response?.result?.image;
   if (
@@ -51,24 +46,33 @@ const getGeneratedImage = (response) => {
 };
 
 const parseRecommendations = (response) => {
-  const text = getRecommendationText(response);
-  if (!text) {
+  const output = response?.result?.response;
+  if (!output) {
     throw createError(502, "Cloudflare Workers AI returned no food recommendations.");
   }
 
-  let parsed;
-  try {
+  let parsed = output;
+  if (typeof output === "string") {
+    const text = output.trim();
     const jsonStart = text.indexOf("{");
     const jsonEnd = text.lastIndexOf("}");
     if (jsonStart === -1 || jsonEnd <= jsonStart) {
-      throw new Error("Missing JSON object");
+      throw createError(502, "Cloudflare Workers AI returned recommendations in an invalid format.");
     }
-    parsed = JSON.parse(text.slice(jsonStart, jsonEnd + 1));
-  } catch {
-    throw createError(502, "Cloudflare Workers AI returned recommendations in an invalid format.");
+
+    try {
+      parsed = JSON.parse(text.slice(jsonStart, jsonEnd + 1));
+    } catch {
+      throw createError(502, "Cloudflare Workers AI returned recommendations in an invalid format.");
+    }
   }
 
-  if (!Array.isArray(parsed.recommendations) || parsed.recommendations.length !== 3) {
+  if (
+    !parsed ||
+    typeof parsed !== "object" ||
+    !Array.isArray(parsed.recommendations) ||
+    parsed.recommendations.length !== 3
+  ) {
     throw createError(502, "Cloudflare Workers AI did not return three food recommendations.");
   }
 
@@ -142,6 +146,32 @@ export const getFoodRecommendations = async (req, res, next) => {
           "Keep descriptions concise. Make each imagePrompt a distinct prompt for realistic editorial food photography, showing only the plated food with no text, labels, or logos.",
         ].join("\n"),
         temperature: 0.7,
+        response_format: {
+          type: "json_schema",
+          json_schema: {
+            type: "object",
+            properties: {
+              recommendations: {
+                type: "array",
+                minItems: 3,
+                maxItems: 3,
+                items: {
+                  type: "object",
+                  properties: {
+                    name: { type: "string" },
+                    description: { type: "string" },
+                    calories: { type: "number" },
+                    imagePrompt: { type: "string" },
+                  },
+                  required: ["name", "description", "calories", "imagePrompt"],
+                  additionalProperties: false,
+                },
+              },
+            },
+            required: ["recommendations"],
+            additionalProperties: false,
+          },
+        },
       }
     );
 
