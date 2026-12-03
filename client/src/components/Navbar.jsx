@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import styled from "styled-components";
 import LogoImg from "../utils/Images/Logo.png";
-import { Link as LinkR, NavLink } from "react-router-dom";
+import { Link as LinkR, NavLink, useNavigate } from "react-router-dom";
 import {
   ArrowDropDownRounded,
   CloseRounded,
@@ -177,6 +177,7 @@ const getAvatarColor = (initials) => {
 
 const Navbar = ({ currentUser }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const [isOpen, setisOpen] = useState(false);
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
   const [profileMenuAnchor, setProfileMenuAnchor] = useState(null);
@@ -185,6 +186,7 @@ const Navbar = ({ currentUser }) => {
   const handleLogout = () => {
     setLogoutDialogOpen(false);
     dispatch(logout());
+    navigate("/", { replace: true });
   };
 
   return (
