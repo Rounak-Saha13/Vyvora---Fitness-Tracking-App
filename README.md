@@ -140,14 +140,17 @@ Create a `.env` file inside the **server** directory.
 MONGO_URL=your_mongodb_connection_string
 JWT=your_jwt_secret
 PORT=8080
-OPENROUTER_API_KEY=your_rotated_openrouter_api_key
-OPENROUTER_TEXT_MODEL=openai/gpt-oss-120b
-OPENROUTER_IMAGE_MODEL=bytedance-seed/seedream-4.5
+CLOUDFLARE_ACCOUNT_ID=your_cloudflare_account_id
+CLOUDFLARE_API_TOKEN=your_cloudflare_workers_ai_token
+# Optional model overrides:
+CLOUDFLARE_TEXT_MODEL=@cf/meta/llama-3.1-8b-instruct
+CLOUDFLARE_IMAGE_MODEL=@cf/black-forest-labs/flux-1-schnell
 ```
 
-The dashboard's AI refuel cards use OpenRouter for both food ideas and generated
-food images. Keep the OpenRouter key on the server only; the configured image
-model must support image output.
+The dashboard's AI refuel cards use Cloudflare Workers AI for food ideas and
+generated food images. Keep the account ID and API token on the server only.
+The token needs permission to run Workers AI models. The default text and image
+models can be overridden with the optional model variables above.
 
 ---
 

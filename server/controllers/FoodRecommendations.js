@@ -3,22 +3,29 @@ import { createError } from "../error.js";
 
 dotenv.config();
 
-const requestOpenRouter = async (model, payload, apiKey) => {
-  const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-    },
-    signal: AbortSignal.timeout(120000),
-    body: JSON.stringify({ model, ...payload }),
-  });
+const requestCloudflareAI = async (accountId, apiToken, model, input) => {
+  const response = await fetch(
+    `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${model}`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiToken}`,
+      },
+      signal: AbortSignal.timeout(120000),
+      body: JSON.stringify(input),
+    }
+  );
   const data = await response.json().catch(() => null);
 
-  if (!response.ok) {
+  if (!response.ok || data?.success === false) {
+    const providerMessage = data?.errors
+      ?.map((error) => error?.message)
+      .filter(Boolean)
+      .join("; ");
     throw createError(
       502,
-      data?.error?.message || `OpenRouter request failed (${response.status})`
+      providerMessage || `Cloudflare Workers AI request failed (${response.status})`
     );
   }
 
@@ -26,48 +33,27 @@ const requestOpenRouter = async (model, payload, apiKey) => {
 };
 
 const getRecommendationText = (response) => {
-  const content = response?.choices?.[0]?.message?.content;
-  if (typeof content === "string") return content.trim();
-  if (Array.isArray(content)) {
-    return content
-      .filter((part) => typeof part.text === "string")
-      .map((part) => part.text)
-      .join("")
-      .trim();
-  }
-  return "";
+  const content = response?.result?.response;
+  return typeof content === "string" ? content.trim() : "";
 };
 
 const getGeneratedImage = (response) => {
-  const message = response?.choices?.[0]?.message;
-  const imageParts = [
-    ...(Array.isArray(message?.images) ? message.images : []),
-    ...(Array.isArray(message?.content) ? message.content : []),
-  ];
-  const imageUrl = imageParts
-    .map((part) => part.image_url?.url || part.url)
-    .find((url) => typeof url === "string");
-
-  if (typeof imageUrl === "string" && imageUrl.startsWith("data:image/")) {
-    return imageUrl;
+  const image = response?.result?.image;
+  if (
+    typeof image === "string" &&
+    image.length % 4 !== 1 &&
+    /^[A-Za-z0-9+/]+={0,2}$/.test(image)
+  ) {
+    return `data:image/jpeg;base64,${image}`;
   }
 
-  if (typeof imageUrl === "string") {
-    try {
-      const parsedUrl = new URL(imageUrl);
-      if (parsedUrl.protocol === "https:") return parsedUrl.toString();
-    } catch {
-      throw createError(502, "OpenRouter returned an invalid image URL.");
-    }
-  }
-
-  throw createError(502, "OpenRouter did not return a generated food image.");
+  throw createError(502, "Cloudflare Workers AI did not return a generated food image.");
 };
 
 const parseRecommendations = (response) => {
   const text = getRecommendationText(response);
   if (!text) {
-    throw createError(502, "OpenRouter returned no food recommendations.");
+    throw createError(502, "Cloudflare Workers AI returned no food recommendations.");
   }
 
   let parsed;
@@ -79,11 +65,11 @@ const parseRecommendations = (response) => {
     }
     parsed = JSON.parse(text.slice(jsonStart, jsonEnd + 1));
   } catch {
-    throw createError(502, "OpenRouter returned recommendations in an invalid format.");
+    throw createError(502, "Cloudflare Workers AI returned recommendations in an invalid format.");
   }
 
   if (!Array.isArray(parsed.recommendations) || parsed.recommendations.length !== 3) {
-    throw createError(502, "OpenRouter did not return three food recommendations.");
+    throw createError(502, "Cloudflare Workers AI did not return three food recommendations.");
   }
 
   return parsed.recommendations.map((item) => {
@@ -96,7 +82,7 @@ const parseRecommendations = (response) => {
       calories <= 0 ||
       calories > 2000
     ) {
-      throw createError(502, "OpenRouter returned an incomplete food recommendation.");
+      throw createError(502, "Cloudflare Workers AI returned an incomplete food recommendation.");
     }
 
     return {
@@ -110,17 +96,19 @@ const parseRecommendations = (response) => {
 
 export const getFoodRecommendations = async (req, res, next) => {
   try {
-    const apiKey = process.env.OPENROUTER_API_KEY;
+    const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+    const apiToken = process.env.CLOUDFLARE_API_TOKEN;
     const textModel =
-      process.env.OPENROUTER_TEXT_MODEL || "openai/gpt-oss-120b";
+      process.env.CLOUDFLARE_TEXT_MODEL || "@cf/meta/llama-3.1-8b-instruct";
     const imageModel =
-      process.env.OPENROUTER_IMAGE_MODEL || "bytedance-seed/seedream-4.5";
+      process.env.CLOUDFLARE_IMAGE_MODEL ||
+      "@cf/black-forest-labs/flux-1-schnell";
 
-    if (!apiKey) {
+    if (!accountId || !apiToken) {
       return next(
         createError(
           503,
-          "OpenRouter is not configured. Set OPENROUTER_API_KEY on the server."
+          "Cloudflare Workers AI is not configured. Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN on the server."
         )
       );
     }
@@ -137,46 +125,37 @@ export const getFoodRecommendations = async (req, res, next) => {
         }))
       : [];
 
-    const recommendationResponse = await requestOpenRouter(
+    const recommendationResponse = await requestCloudflareAI(
+      accountId,
+      apiToken,
       textModel,
       {
-        messages: [
-          {
-            role: "user",
-            content: [
-              "Suggest exactly three varied, balanced post-workout foods or snacks.",
-              "Treat the three suggestions as alternatives, not a meal plan.",
-              "Use the calorie estimate as context for sensible portions, not as a target that must be fully replaced.",
-              "Avoid medical claims and do not assume allergies or dietary preferences.",
-              "Return only valid JSON with this shape:",
-              '{"recommendations":[{"name":"string","description":"string","calories":number,"imagePrompt":"string"}]}',
-              `Estimated calories burned today: ${Math.round(caloriesBurned)} kcal.`,
-              `Workout categories and durations: ${JSON.stringify(workouts)}.`,
-              "Keep descriptions concise. Make each imagePrompt a distinct prompt for realistic editorial food photography, showing only the plated food with no text, labels, or logos.",
-            ].join("\n"),
-          },
-        ],
+        prompt: [
+          "Suggest exactly three varied, balanced post-workout foods or snacks.",
+          "Treat the three suggestions as alternatives, not a meal plan.",
+          "Use the calorie estimate as context for sensible portions, not as a target that must be fully replaced.",
+          "Avoid medical claims and do not assume allergies or dietary preferences.",
+          "Return only valid JSON with this shape:",
+          '{"recommendations":[{"name":"string","description":"string","calories":number,"imagePrompt":"string"}]}',
+          `Estimated calories burned today: ${Math.round(caloriesBurned)} kcal.`,
+          `Workout categories and durations: ${JSON.stringify(workouts)}.`,
+          "Keep descriptions concise. Make each imagePrompt a distinct prompt for realistic editorial food photography, showing only the plated food with no text, labels, or logos.",
+        ].join("\n"),
         temperature: 0.7,
-      },
-      apiKey
+      }
     );
 
     const recommendations = parseRecommendations(recommendationResponse);
     const generatedRecommendations = [];
 
     for (const recommendation of recommendations) {
-      const imageResponse = await requestOpenRouter(
+      const imageResponse = await requestCloudflareAI(
+        accountId,
+        apiToken,
         imageModel,
         {
-          messages: [
-            {
-              role: "user",
-              content: `Generate a realistic, appetizing food photograph for this dish: ${recommendation.imagePrompt}`,
-            },
-          ],
-          modalities: ["image"],
-        },
-        apiKey
+          prompt: `Generate a realistic, appetizing food photograph for this dish: ${recommendation.imagePrompt}`,
+        }
       );
 
       generatedRecommendations.push({
